@@ -1,5 +1,7 @@
 const dotenv = require("dotenv");
-dotenv.config({ path: '../.env' });
+const path = require('path');
+
+dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
 
 const DB_CONNECTION_URI = process.env.MONGO_URI || "";
 const DB_NAME = process.env.MONGO_NAME || "";
@@ -18,7 +20,7 @@ const config = {
   // The mongodb collection where the applied changes are stored. Only edit this when really necessary.
   changelogCollectionName: "changelog",
 
-  // The file extension to create migrations and search for in migration dir 
+  // The file extension to create migrations and search for in migration dir
   migrationFileExtension: ".js",
 
   // Enable the algorithm to create a checksum of the file contents and use that in the comparison to determine

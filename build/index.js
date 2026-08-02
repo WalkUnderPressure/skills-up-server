@@ -35,6 +35,8 @@ const AuthRouter_1 = __importDefault(require("./api/AuthRouter"));
 // Import middlewares
 const logger_1 = __importDefault(require("./middlewares/logger"));
 const auth_1 = __importDefault(require("./middlewares/auth"));
+// Another imports
+const print_1 = require("./lib/print");
 const app = (0, express_1.default)();
 app.use((0, cors_1.default)());
 app.use(express_1.default.json());
@@ -58,7 +60,7 @@ function startup() {
     return __awaiter(this, void 0, void 0, function* () {
         yield (0, db_1.default)();
         app.listen(PORT, () => {
-            console.log(`>>> Server is running at: http://localhost:${PORT}`);
+            (0, print_1.logServerConnection)(PORT);
         });
     });
 }

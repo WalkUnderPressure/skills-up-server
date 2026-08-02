@@ -1,7 +1,9 @@
-import mongoose from "mongoose";
+import mongoose, { Model } from "mongoose";
 
-const createModel = (schemaName: string, schema: any) => {
-    return mongoose.models[schemaName] || mongoose.model(schemaName, schema);
+const createModel = <T>(schemaName: string, schema: any) => {
+    const modelItem = mongoose.models[schemaName] || mongoose.model<T>(schemaName, schema);
+
+    return modelItem as unknown as Model<T>;
 }
 
 export default createModel;

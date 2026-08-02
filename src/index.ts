@@ -28,6 +28,9 @@ import authRouter from './api/AuthRouter';
 import loggerMiddleware from "./middlewares/logger";
 import authMiddleware from "./middlewares/auth";
 
+// Another imports
+import { logServerConnection } from './lib/print';
+
 const app = express();
 
 app.use(cors());
@@ -59,7 +62,7 @@ async function startup() {
   await connectDB();
 
   app.listen(PORT, () => {
-    console.log(`>>> Server is running at: http://localhost:${PORT}`);
+    logServerConnection(PORT);
   });
 }
 

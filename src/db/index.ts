@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 
 import addFieldsTransformer from './decorator/addFieldsTransformer';
+import { logMongoConnection } from '../lib/print';
 
 // Global connection cache
 let cachedDbConnection: typeof mongoose | null = null;
@@ -29,7 +30,7 @@ const connectDB = async () => {
     // Cache the connection
     cachedDbConnection = connection;
 
-    console.info(`>>> MongoDB Connected: ${connection.connection.host}`);
+    logMongoConnection(MONGO_URI, MONGO_NAME);
 
     return cachedDbConnection;
   } catch (error) {

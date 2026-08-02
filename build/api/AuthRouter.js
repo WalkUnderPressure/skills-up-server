@@ -32,7 +32,7 @@ router.post('/sign-in/', (req, res) => __awaiter(void 0, void 0, void 0, functio
         isDataValid = bcrypt_1.default.compareSync(password, (_a = user === null || user === void 0 ? void 0 : user.password) !== null && _a !== void 0 ? _a : '');
         if (isDataValid) {
             const profile = yield ProfileModel_1.ProfileModel.findOne({ userId: user._id });
-            response = (0, deleteFieldFrom_1.default)(Object.assign(Object.assign({}, user.toObject()), { avatar: (_b = profile.avatar) !== null && _b !== void 0 ? _b : '' }), 'password');
+            response = (0, deleteFieldFrom_1.default)(Object.assign(Object.assign({}, user.toObject()), { avatar: (_b = profile === null || profile === void 0 ? void 0 : profile.avatar) !== null && _b !== void 0 ? _b : '' }), 'password');
         }
     }
     return res.json(response);

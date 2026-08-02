@@ -8,18 +8,23 @@ const router: Router = express.Router();
 router.get('/:userId', async (req, res) => {
     const { userId } = req.params
 
-    const profile = await ProfileModel.findOne({ userId: userId });
-
-    return res.json(profile);
+    try {
+        const profile = await ProfileModel.findOne({ userId });
+        return res.json(profile);
+    } catch (error) {
+        return res.json({
+            error: "Can't find profile with provided userId"
+        });
+    }
 });
 
-// /profiles/:profileId
-router.patch('/:profileId', async (req, res) => {
-    const { profileId } = req.params;
+// /profiles/:userId
+router.patch('/:userId', async (req, res) => {
+    const { userId } = req.params;
     const updateProfileData = req.body;
-  
+
     const profile = await ProfileModel.findOneAndUpdate(
-      { _id: profileId },
+      { userId },
       { $set: updateProfileData },
       { upsert: false, returnDocument: 'after' }
     );

@@ -5,6 +5,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const mongoose_1 = __importDefault(require("mongoose"));
 const createModel = (schemaName, schema) => {
-    return mongoose_1.default.models[schemaName] || mongoose_1.default.model(schemaName, schema);
+    const modelItem = mongoose_1.default.models[schemaName] || mongoose_1.default.model(schemaName, schema);
+    return modelItem;
 };
 exports.default = createModel;

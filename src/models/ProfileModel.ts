@@ -1,8 +1,9 @@
 import { Schema, model } from 'mongoose';
 
 import createModel from './lib/createModel';
+import { Profile } from '../types/entities/Profile';
 
-const ProfileSchema = new Schema({
+const ProfileSchema = new Schema<Profile>({
     userId: { type: Schema.ObjectId },
     username: { type: String },
     firstName: { type: String },
@@ -15,6 +16,6 @@ const ProfileSchema = new Schema({
 });
 
 // const ProfileModel = model('profiles', ProfileSchema);
-const ProfileModel = createModel('profiles', ProfileSchema);
+const ProfileModel = createModel<Profile>('profiles', ProfileSchema);
 
 export { ProfileSchema, ProfileModel };

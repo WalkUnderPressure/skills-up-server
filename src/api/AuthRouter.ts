@@ -26,7 +26,7 @@ router.post('/sign-in/', async (req, res) => {
 
             response = deleteFieldFrom({
                 ...user.toObject(),
-                avatar: profile.avatar ?? '',
+                avatar: profile?.avatar ?? '',
             }, 'password');
         }
     }

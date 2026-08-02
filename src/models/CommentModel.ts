@@ -1,8 +1,9 @@
 import { Schema, model } from 'mongoose';
 
 import createModel from './lib/createModel';
+import type { Comment } from '../types/entities/Comment'
 
-const CommentSchema = new Schema({
+const CommentSchema = new Schema<Comment>({
   text: { type: String },
   postId: { type: Schema.ObjectId },
   userId: { type: Schema.ObjectId },
@@ -23,6 +24,6 @@ CommentSchema.set('toObject', { virtuals: true });
 CommentSchema.set('toJSON', { virtuals: true });
 
 // const CommentModel = model('comments', CommentSchema);
-const CommentModel = createModel('comments', CommentSchema);
+const CommentModel = createModel<Comment>('comments', CommentSchema);
 
 export { CommentModel };

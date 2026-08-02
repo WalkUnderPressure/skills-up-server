@@ -18,14 +18,21 @@ const router = express_1.default.Router();
 // /profiles/:userId
 router.get('/:userId', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const { userId } = req.params;
-    const profile = yield ProfileModel_1.ProfileModel.findOne({ userId: userId });
-    return res.json(profile);
+    try {
+        const profile = yield ProfileModel_1.ProfileModel.findOne({ userId });
+        return res.json(profile);
+    }
+    catch (error) {
+        return res.json({
+            error: "Can't find profile with provided userId"
+        });
+    }
 }));
-// /profiles/:profileId
-router.patch('/:profileId', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const { profileId } = req.params;
+// /profiles/:userId
+router.patch('/:userId', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { userId } = req.params;
     const updateProfileData = req.body;
-    const profile = yield ProfileModel_1.ProfileModel.findOneAndUpdate({ _id: profileId }, { $set: updateProfileData }, { upsert: false, returnDocument: 'after' });
+    const profile = yield ProfileModel_1.ProfileModel.findOneAndUpdate({ userId }, { $set: updateProfileData }, { upsert: false, returnDocument: 'after' });
     return res.json(profile);
 }));
 exports.default = router;

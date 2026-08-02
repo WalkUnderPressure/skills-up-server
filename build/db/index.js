@@ -14,6 +14,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const mongoose_1 = __importDefault(require("mongoose"));
 const addFieldsTransformer_1 = __importDefault(require("./decorator/addFieldsTransformer"));
+const print_1 = require("../lib/print");
 // Global connection cache
 let cachedDbConnection = null;
 const connectDB = () => __awaiter(void 0, void 0, void 0, function* () {
@@ -37,7 +38,7 @@ const connectDB = () => __awaiter(void 0, void 0, void 0, function* () {
         });
         // Cache the connection
         cachedDbConnection = connection;
-        console.info(`>>> MongoDB Connected: ${connection.connection.host}`);
+        (0, print_1.logMongoConnection)(MONGO_URI, MONGO_NAME);
         return cachedDbConnection;
     }
     catch (error) {
