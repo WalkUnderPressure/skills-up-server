@@ -1,9 +1,11 @@
+const { genRandomImage } = require('../image');
+
 const MockPostDetailsData = {
     id: '1',
     userId: '1',
     title: 'Javascript news',
     subtitle: "What's new in JS for 2024?",
-    img: 'https://upload.wikimedia.org/wikipedia/commons/6/6a/JavaScript-logo.png',
+    img: genRandomImage(),
     views: 681,
     createdAt: 1724270894246,
     tags: ['IT'],
@@ -35,7 +37,7 @@ const MockPostDetailsData = {
       {
         id: '4',
         type: 'IMAGE',
-        src: 'https://wavelop.com/static/528bbb228615a3160dcbe094c6fe905e/ba228/js-pipe-function.png',
+        src: genRandomImage(),
         title:
           'A pipe function is a function that accepts a series of functions, which process an input parameter and return a output which will be the input for the next function.',
         },
@@ -61,13 +63,13 @@ const MockPostDetailsData = {
       },
     ],
   };
-  
+
 const MockPostDetailsDataTwo = {
     id: '2',
     userId: '2',
     title: 'What is Science?',
     subtitle: 'Short info about science',
-    img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/MANNapoli_124545_plato%27s_academy_mosaic.jpg/920px-MANNapoli_124545_plato%27s_academy_mosaic.jpg',
+    img: genRandomImage(),
     views: 991,
     createdAt: 1724548384024,
     tags: ['SCIENCE'],
@@ -83,7 +85,7 @@ const MockPostDetailsDataTwo = {
       {
         id: '2',
         type: 'IMAGE',
-        src: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Plimpton_322.jpg/1920px-Plimpton_322.jpg',
+        src: genRandomImage(),
         title: 'Babylonian tablet listing pythagorean triples',
       },
       {

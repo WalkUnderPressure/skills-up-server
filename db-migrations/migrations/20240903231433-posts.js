@@ -1,12 +1,8 @@
 const { faker } = require('@faker-js/faker');
 
 const posts = require('../mocks/posts');
-
-function randomInArray(values) {
-  const index = parseInt(String(Math.random() * values.length));
-
-  return values.at(index) ?? undefined;
-}
+const { randomInArray } = require('../common');
+const { genRandomImage } = require('../mocks/image');
 
 module.exports = {
   /**
@@ -19,11 +15,7 @@ module.exports = {
     for (let i = 0; i < addPostsCount; i++) {
       const userId = randomInArray(['1', '2']);
 
-      const randomImg = randomInArray([
-        'https://images.pexels.com/photos/1033142/pexels-photo-1033142.jpeg',
-        'https://upload.wikimedia.org/wikipedia/commons/6/6a/JavaScript-logo.png',
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/MANNapoli_124545_plato%27s_academy_mosaic.jpg/920px-MANNapoli_124545_plato%27s_academy_mosaic.jpg',
-      ])
+      const randomImg = genRandomImage();
 
       POSTS.push({
         id: faker.string.uuid().slice(0, 8),

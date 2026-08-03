@@ -1,6 +1,7 @@
-import { RootFilterQuery, SortOrder } from "mongoose";
+import { RootFilterQuery, SortOrder, ObjectId } from "mongoose";
 import express, { Router } from "express";
 
+import getUserIdFromHeaders from '../lib/getUserIdFromHeaders';
 import { PostModel, PostType } from '../models/PostModel';
 
 const router: Router = express.Router();
@@ -59,6 +60,36 @@ router.get('/', async (req, res) => {
         .populate('profile');
 
     return res.json(posts);
+});
+
+// /posts/
+router.post('', async (req, res) => {
+    const { id, userId, ...postData } = req.body;
+    const currentUserId = getUserIdFromHeaders(req);
+
+    try {
+        const savedPost = await (await PostModel.create({
+            ...postData,
+            userId: currentUserId,
+        })).populate('profile');
+
+        return res.json(savedPost);
+    } catch (error) {
+        return res.json({ message: "Can't create post with provided data" });
+    }
+});
+
+// /posts/:postId
+router.delete('/:postId', async (req, res) => {
+    const { postId } = req.params;
+
+    try {
+        await PostModel.deleteOne({ _id: postId });
+
+        return res.json({ status: 200, message: "Post deleted!" });
+    } catch (error) {
+        return res.json({ message: "Can't delete post with provided id" });
+    }
 });
 
 export default router;

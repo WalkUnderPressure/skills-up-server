@@ -1,5 +1,6 @@
 import { Schema, model } from 'mongoose';
 
+import { Post } from '../../types/entities/Post';
 import createModel from '../lib/createModel';
 import PostBlock from './PostBlock';
 
@@ -36,6 +37,6 @@ PostSchema.set('toObject', { virtuals: true });
 PostSchema.set('toJSON', { virtuals: true });
 
 // const PostModel = model('posts', PostSchema);
-const PostModel = createModel('posts', PostSchema);
+const PostModel = createModel<Post>('posts', PostSchema);
 
 export { PostSchema, PostModel, PostType };

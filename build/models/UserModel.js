@@ -10,6 +10,9 @@ const UserSchema = new mongoose_1.Schema({
     username: { type: String },
     password: { type: String },
     roles: { type: [String] },
+    features: {
+        type: Object,
+    }
 });
 exports.UserSchema = UserSchema;
 // const UserModel = model('users', UserSchema);

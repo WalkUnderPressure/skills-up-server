@@ -8,11 +8,23 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
+var __rest = (this && this.__rest) || function (s, e) {
+    var t = {};
+    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
+        t[p] = s[p];
+    if (s != null && typeof Object.getOwnPropertySymbols === "function")
+        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
+            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
+                t[p[i]] = s[p[i]];
+        }
+    return t;
+};
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
+const getUserIdFromHeaders_1 = __importDefault(require("../lib/getUserIdFromHeaders"));
 const PostModel_1 = require("../models/PostModel");
 const router = express_1.default.Router();
 // /posts/:postId
@@ -56,5 +68,28 @@ router.get('/', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
         .limit(limit)
         .populate('profile');
     return res.json(posts);
+}));
+// /posts/
+router.post('', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const _a = req.body, { id, userId } = _a, postData = __rest(_a, ["id", "userId"]);
+    const currentUserId = (0, getUserIdFromHeaders_1.default)(req);
+    try {
+        const savedPost = yield (yield PostModel_1.PostModel.create(Object.assign(Object.assign({}, postData), { userId: currentUserId }))).populate('profile');
+        return res.json(savedPost);
+    }
+    catch (error) {
+        return res.json({ message: "Can't create post with provided data" });
+    }
+}));
+// /posts/:postId
+router.delete('/:postId', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { postId } = req.params;
+    try {
+        yield PostModel_1.PostModel.deleteOne({ _id: postId });
+        return res.json({ status: 200, message: "Post deleted!" });
+    }
+    catch (error) {
+        return res.json({ message: "Can't delete post with provided id" });
+    }
 }));
 exports.default = router;

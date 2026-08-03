@@ -7,6 +7,9 @@ const UserSchema = new Schema<User>({
     username: { type: String },
     password: { type: String },
     roles: { type: [String] },
+    features: {
+        type: Object,
+    }
 });
 
 // const UserModel = model('users', UserSchema);

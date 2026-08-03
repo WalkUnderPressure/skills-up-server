@@ -1,3 +1,5 @@
+const { genRandomImage } = require('../mocks/image');
+
 module.exports = {
   /**
    * @type {import('migrate-mongo').up}
@@ -13,7 +15,7 @@ module.exports = {
         country: 'USA',
         city: 'Sacramento',
         username: 'admin',
-        avatar: 'https://images.pexels.com/photos/1033142/pexels-photo-1033142.jpeg',
+        avatar: genRandomImage(),
       },
       {
         userId: '2',
@@ -24,7 +26,7 @@ module.exports = {
         country: 'Germany',
         city: 'Frankfurt',
         username: 'user',
-        avatar: 'https://upload.wikimedia.org/wikipedia/commons/6/6a/JavaScript-logo.png',
+        avatar: genRandomImage(),
       }
     ]
 
