@@ -23,6 +23,7 @@ import postsRouter from './api/PostsRouter';
 import notificationsRouter from './api/NotificationsRouter';
 import postRatingRouter from './api/PostRatingRouter';
 import authRouter from './api/AuthRouter';
+import usersRouter from './api/UserRouter';
 
 // Import middlewares
 import loggerMiddleware from "./middlewares/logger";
@@ -55,6 +56,7 @@ app.use(authMiddleware).use('/comments', commentsRouter);
 app.use(authMiddleware).use('/posts', postsRouter);
 app.use(authMiddleware).use('/notifications', notificationsRouter);
 app.use(authMiddleware).use('/post-rating', postRatingRouter);
+app.use(authMiddleware).use('/users', usersRouter);
 
 const PORT = process.env.PORT || 7000;
 

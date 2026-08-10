@@ -2,13 +2,19 @@ import { Schema, model } from 'mongoose';
 
 import createModel from './lib/createModel';
 import { User } from '../types/entities/User';
+import { ThemesMap } from '../constants/themes';
 
 const UserSchema = new Schema<User>({
     username: { type: String },
     password: { type: String },
     roles: { type: [String] },
     features: {
-        type: Object,
+        notifications: { type: Boolean, default: true },
+        post_rating: { type: Boolean, default: true },
+    },
+    preferences: {
+        theme: { type: String, default: ThemesMap.Light },
+        lang: { type: String, default: 'en' },
     }
 });
 

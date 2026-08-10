@@ -1,4 +1,5 @@
-export type Features = {
+export type FeatureFlags = {
     notifications: boolean;
     post_rating: boolean;
+    redesign: boolean;
 }

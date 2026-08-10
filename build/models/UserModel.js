@@ -6,12 +6,18 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.UserModel = exports.UserSchema = void 0;
 const mongoose_1 = require("mongoose");
 const createModel_1 = __importDefault(require("./lib/createModel"));
+const themes_1 = require("../constants/themes");
 const UserSchema = new mongoose_1.Schema({
     username: { type: String },
     password: { type: String },
     roles: { type: [String] },
     features: {
-        type: Object,
+        notifications: { type: Boolean, default: true },
+        post_rating: { type: Boolean, default: true },
+    },
+    preferences: {
+        theme: { type: String, default: themes_1.ThemesMap.Light },
+        lang: { type: String, default: 'en' },
     }
 });
 exports.UserSchema = UserSchema;
