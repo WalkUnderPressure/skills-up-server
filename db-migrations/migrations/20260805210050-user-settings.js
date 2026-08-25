@@ -8,7 +8,7 @@ module.exports = {
 
     await db.collection('users').updateMany({}, {
       $set: {
-        preferences: {
+        settings: {
           theme: LIGHT_THEME,
           lang: EN_LANG,
         }
@@ -19,7 +19,7 @@ module.exports = {
   async down(db, client) {
     await db.collection('users').updateMany({}, {
       $set: {
-        preferences: {}
+        settings: {}
       }
     });
   }

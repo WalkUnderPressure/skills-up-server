@@ -1,6 +1,9 @@
 import express, { Router } from "express";
 
+import { FeatureFlags } from '../types/entities/FeatureFlags';
+import { UserSettings } from '../types/entities/UserSettings';
 import { UserModel } from '../models/UserModel';
+import { User } from '../types/entities/User';
 
 const router: Router = express.Router();
 
@@ -28,16 +31,25 @@ router.patch('/:userId', async (req, res) => {
     return res.status(404).json({ message: 'User not found' });
   }
 
-  const mergedPreferences = {
-    ...currentUser.preferences,
-    ...updateUserData.preferences,
+  const mergedSettings: UserSettings = {
+    ...currentUser.settings,
+    ...updateUserData.settings,
   };
 
-  console.log('mergedPreferences', mergedPreferences)
+    const mergedFeatures: FeatureFlags = {
+    ...currentUser.features,
+    ...updateUserData.features,
+  };
+
+  const newUserData: User = {
+    ...updateUserData,
+    settings: mergedSettings,
+    features: mergedFeatures
+  };
 
   const user = await UserModel.findOneAndUpdate(
     { _id: userId },
-    { $set: { ...updateUserData, preferences: mergedPreferences } },
+    { $set: newUserData },
     { upsert: false, returnDocument: 'after' }
   );
 

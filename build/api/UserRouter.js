@@ -36,9 +36,10 @@ router.patch('/:userId', (req, res) => __awaiter(void 0, void 0, void 0, functio
     if (!currentUser) {
         return res.status(404).json({ message: 'User not found' });
     }
-    const mergedPreferences = Object.assign(Object.assign({}, currentUser.preferences), updateUserData.preferences);
-    console.log('mergedPreferences', mergedPreferences);
-    const user = yield UserModel_1.UserModel.findOneAndUpdate({ _id: userId }, { $set: Object.assign(Object.assign({}, updateUserData), { preferences: mergedPreferences }) }, { upsert: false, returnDocument: 'after' });
+    const mergedSettings = Object.assign(Object.assign({}, currentUser.settings), updateUserData.settings);
+    const mergedFeatures = Object.assign(Object.assign({}, currentUser.features), updateUserData.features);
+    const newUserData = Object.assign(Object.assign({}, updateUserData), { settings: mergedSettings, features: mergedFeatures });
+    const user = yield UserModel_1.UserModel.findOneAndUpdate({ _id: userId }, { $set: newUserData }, { upsert: false, returnDocument: 'after' });
     return res.json(user);
 }));
 exports.default = router;

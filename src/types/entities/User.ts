@@ -1,6 +1,6 @@
 import { ObjectId } from 'mongoose';
 import { FeatureFlags } from './FeatureFlags';
-import { Preferences } from './Preferences';
+import { UserSettings } from './UserSettings';
 
 export type User = {
     _id: ObjectId;
@@ -8,5 +8,5 @@ export type User = {
     password: string,
     roles: Array<string>;
     features: FeatureFlags;
-    preferences: Preferences;
+    settings: UserSettings;
 }

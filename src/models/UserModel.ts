@@ -11,8 +11,9 @@ const UserSchema = new Schema<User>({
     features: {
         notifications: { type: Boolean, default: true },
         post_rating: { type: Boolean, default: true },
+        redesign: { type: Boolean, default: false },
     },
-    preferences: {
+    settings: {
         theme: { type: String, default: ThemesMap.Light },
         lang: { type: String, default: 'en' },
     }

@@ -14,8 +14,9 @@ const UserSchema = new mongoose_1.Schema({
     features: {
         notifications: { type: Boolean, default: true },
         post_rating: { type: Boolean, default: true },
+        redesign: { type: Boolean, default: false },
     },
-    preferences: {
+    settings: {
         theme: { type: String, default: themes_1.ThemesMap.Light },
         lang: { type: String, default: 'en' },
     }
