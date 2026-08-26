@@ -6,7 +6,7 @@ import { ThemesMap } from '../constants/themes';
 
 const UserSchema = new Schema<User>({
     username: { type: String },
-    password: { type: String },
+    password: { type: String, select: false },
     roles: { type: [String] },
     features: {
         notifications: { type: Boolean, default: true },
@@ -16,7 +16,8 @@ const UserSchema = new Schema<User>({
     settings: {
         theme: { type: String, default: ThemesMap.Light },
         lang: { type: String, default: 'en' },
-    }
+    },
+    avatar: { type: String },
 });
 
 // const UserModel = model('users', UserSchema);

@@ -1,9 +1,8 @@
 import { RootFilterQuery, SortOrder, ObjectId } from "mongoose";
 import express, { Router } from "express";
 
-import getUserIdFromHeaders from '../lib/getUserIdFromHeaders';
 import { PostModel, PostType } from '../models/PostModel';
-
+import { AuthRequest } from '../types/auth';
 const router: Router = express.Router();
 
 // /posts/:postId
@@ -63,9 +62,9 @@ router.get('/', async (req, res) => {
 });
 
 // /posts/
-router.post('', async (req, res) => {
+router.post('', async (req: AuthRequest, res) => {
     const { id, userId, ...postData } = req.body;
-    const currentUserId = getUserIdFromHeaders(req);
+    const { userId: currentUserId } = req;
 
     try {
         const savedPost = await (await PostModel.create({

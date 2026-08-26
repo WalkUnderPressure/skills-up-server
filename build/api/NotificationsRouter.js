@@ -14,7 +14,6 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
 const NotificationModel_1 = require("../models/NotificationModel");
-const getUserIdFromHeaders_1 = __importDefault(require("../lib/getUserIdFromHeaders"));
 const router = express_1.default.Router();
 const DEFAULT_PER_PAGE = 20;
 const DEFAULT_PAGE = 1;
@@ -23,7 +22,7 @@ const DEFAULT_PAGE = 1;
 router.get('/', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     var _a, _b;
     const { _limit = DEFAULT_PER_PAGE, _page = DEFAULT_PAGE, } = req.query;
-    const userId = (0, getUserIdFromHeaders_1.default)(req);
+    const { userId } = req;
     const limit = (_a = Number.parseInt(String(_limit))) !== null && _a !== void 0 ? _a : DEFAULT_PER_PAGE;
     const page = (_b = Number.parseInt(String(_page))) !== null && _b !== void 0 ? _b : DEFAULT_PAGE;
     const skip = Math.max((page - 1) * limit, 0);

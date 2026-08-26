@@ -1,10 +1,32 @@
 "use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
+const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 // [Use as middleware] Check user authorization (now simple, update in future)
 const authMiddleware = (req, res, next) => {
-    if (!req.headers.authorization) {
-        return res.status(403).json({ status: 403, message: 'Authorization required!' });
+    var _a, _b;
+    const jwtSecretKey = process.env.JWT_SECRET_KEY;
+    if (!jwtSecretKey) {
+        return res.status(500).send({ error: "JWT secret key is not defined!" });
     }
-    next();
+    try {
+        const token = (_b = (_a = req.header('Authorization')) === null || _a === void 0 ? void 0 : _a.replace('Bearer ', '')) !== null && _b !== void 0 ? _b : '';
+        if (!token) {
+            return res.status(401).send({ error: "No token provided!" });
+        }
+        const verified = jsonwebtoken_1.default.verify(token, jwtSecretKey);
+        if (verified) {
+            req.userId = verified.userId;
+            return next();
+        }
+        else {
+            return res.status(401).send({ error: "InvalidToken!" });
+        }
+    }
+    catch (error) {
+        return res.status(401).send({ error: error.message });
+    }
 };
 exports.default = authMiddleware;

@@ -16,8 +16,11 @@ const express_1 = __importDefault(require("express"));
 const UserModel_1 = require("../models/UserModel");
 const router = express_1.default.Router();
 // /users/:userId
-router.get('/:userId', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.get('/:userId', (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
     const { userId } = req.params;
+    if (userId === 'me') {
+        return next();
+    }
     try {
         const user = yield UserModel_1.UserModel.findOne({ _id: userId });
         return res.json(user);
@@ -25,6 +28,19 @@ router.get('/:userId', (req, res) => __awaiter(void 0, void 0, void 0, function*
     catch (error) {
         return res.json({
             error: "Can't find user with provided userId"
+        });
+    }
+}));
+// /users/me
+router.get('/me', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    const { userId } = req;
+    try {
+        const user = yield UserModel_1.UserModel.findOne({ _id: userId });
+        return res.json(user);
+    }
+    catch (error) {
+        return res.json({
+            error: "Can't find user"
         });
     }
 }));
@@ -40,6 +56,9 @@ router.patch('/:userId', (req, res) => __awaiter(void 0, void 0, void 0, functio
     const mergedFeatures = Object.assign(Object.assign({}, currentUser.features), updateUserData.features);
     const newUserData = Object.assign(Object.assign({}, updateUserData), { settings: mergedSettings, features: mergedFeatures });
     const user = yield UserModel_1.UserModel.findOneAndUpdate({ _id: userId }, { $set: newUserData }, { upsert: false, returnDocument: 'after' });
+    if (!user) {
+        return res.status(403).json({ status: 403, message: 'User with provided credentials not found!' });
+    }
     return res.json(user);
 }));
 exports.default = router;

@@ -10,5 +10,4 @@ export type Profile = {
     currency: string;
     country: string;
     city: string;
-    avatar: string;
 }

@@ -4,21 +4,40 @@ import { FeatureFlags } from '../types/entities/FeatureFlags';
 import { UserSettings } from '../types/entities/UserSettings';
 import { UserModel } from '../models/UserModel';
 import { User } from '../types/entities/User';
+import { AuthRequest } from '../types/auth';
 
 const router: Router = express.Router();
 
 // /users/:userId
-router.get('/:userId', async (req, res) => {
-    const { userId } = req.params
+router.get('/:userId', async (req, res, next) => {
+  const { userId } = req.params;
 
-    try {
-        const user = await UserModel.findOne({ _id: userId });
-        return res.json(user);
-    } catch (error) {
-        return res.json({
-            error: "Can't find user with provided userId"
-        });
-    }
+  if (userId === 'me') {
+    return next();
+  }
+
+  try {
+    const user = await UserModel.findOne({ _id: userId });
+    return res.json(user);
+  } catch (error) {
+    return res.json({
+        error: "Can't find user with provided userId"
+    });
+  }
+});
+
+// /users/me
+router.get('/me', async (req: AuthRequest, res) => {
+  const { userId } = req;
+
+  try {
+    const user = await UserModel.findOne({ _id: userId });
+    return res.json(user);
+  } catch (error) {
+    return res.json({
+        error: "Can't find user"
+    });
+  }
 });
 
 // /users/:userId
@@ -52,6 +71,10 @@ router.patch('/:userId', async (req, res) => {
     { $set: newUserData },
     { upsert: false, returnDocument: 'after' }
   );
+
+  if (!user) {
+    return res.status(403).json({ status: 403, message: 'User with provided credentials not found!' });
+  }
 
   return res.json(user);
 });

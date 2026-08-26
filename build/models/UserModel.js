@@ -9,7 +9,7 @@ const createModel_1 = __importDefault(require("./lib/createModel"));
 const themes_1 = require("../constants/themes");
 const UserSchema = new mongoose_1.Schema({
     username: { type: String },
-    password: { type: String },
+    password: { type: String, select: false },
     roles: { type: [String] },
     features: {
         notifications: { type: Boolean, default: true },
@@ -19,7 +19,8 @@ const UserSchema = new mongoose_1.Schema({
     settings: {
         theme: { type: String, default: themes_1.ThemesMap.Light },
         lang: { type: String, default: 'en' },
-    }
+    },
+    avatar: { type: String },
 });
 exports.UserSchema = UserSchema;
 // const UserModel = model('users', UserSchema);

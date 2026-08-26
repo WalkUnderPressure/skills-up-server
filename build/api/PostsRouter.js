@@ -24,7 +24,6 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
-const getUserIdFromHeaders_1 = __importDefault(require("../lib/getUserIdFromHeaders"));
 const PostModel_1 = require("../models/PostModel");
 const router = express_1.default.Router();
 // /posts/:postId
@@ -72,7 +71,7 @@ router.get('/', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
 // /posts/
 router.post('', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const _a = req.body, { id, userId } = _a, postData = __rest(_a, ["id", "userId"]);
-    const currentUserId = (0, getUserIdFromHeaders_1.default)(req);
+    const { userId: currentUserId } = req;
     try {
         const savedPost = yield (yield PostModel_1.PostModel.create(Object.assign(Object.assign({}, postData), { userId: currentUserId }))).populate('profile');
         return res.json(savedPost);

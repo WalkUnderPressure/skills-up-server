@@ -14,27 +14,29 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
 const bcrypt_1 = __importDefault(require("bcrypt"));
+const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const deleteFieldFrom_1 = __importDefault(require("../lib/deleteFieldFrom"));
 const UserModel_1 = require("../models/UserModel");
-const ProfileModel_1 = require("../models/ProfileModel");
 const router = express_1.default.Router();
 // /auth/sign-in/
 router.post('/sign-in/', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     var _a, _b;
     const { username, password } = req.body;
-    const user = yield UserModel_1.UserModel.findOne({ username });
-    let isDataValid = false;
-    let response = {
-        status: 403,
-        message: 'User with provided credentials not found!'
-    };
-    if (user) {
-        isDataValid = bcrypt_1.default.compareSync(password, (_a = user === null || user === void 0 ? void 0 : user.password) !== null && _a !== void 0 ? _a : '');
-        if (isDataValid) {
-            const profile = yield ProfileModel_1.ProfileModel.findOne({ userId: user._id });
-            response = (0, deleteFieldFrom_1.default)(Object.assign(Object.assign({}, user.toObject()), { avatar: (_b = profile === null || profile === void 0 ? void 0 : profile.avatar) !== null && _b !== void 0 ? _b : '' }), 'password');
-        }
+    const user = yield UserModel_1.UserModel.findOne({ username }).select('+password');
+    if (!user) {
+        return res.status(403).json({ status: 403, message: 'User with provided credentials not found!' });
     }
-    return res.json(response);
+    const isDataValid = bcrypt_1.default.compareSync(password, (_a = user.password) !== null && _a !== void 0 ? _a : '');
+    if (!isDataValid) {
+        return res.status(403).json({ status: 403, message: 'Invalid password!' });
+    }
+    const jwtSecretKey = (_b = process.env.JWT_SECRET_KEY) !== null && _b !== void 0 ? _b : '';
+    const jwtData = {
+        time: Date.now(),
+        userId: String(user._id),
+    };
+    const token = jsonwebtoken_1.default.sign(jwtData, jwtSecretKey);
+    const userData = (0, deleteFieldFrom_1.default)(user.toObject(), 'password');
+    return res.json({ token, user: userData });
 }));
 exports.default = router;

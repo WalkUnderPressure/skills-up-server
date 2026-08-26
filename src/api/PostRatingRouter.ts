@@ -2,15 +2,15 @@ import { RootFilterQuery } from "mongoose";
 import express, { Router } from "express";
 
 import { PostRatingModel, PostRatingType } from '../models/PostRatingModel';
-import getUserIdFromHeaders from "../lib/getUserIdFromHeaders";
+import { AuthRequest } from '../types/auth';
 
 const router: Router = express.Router();
 
 // /post-rating/:postId
-router.get('/:postId', async (req, res) => {
+router.get('/:postId', async (req: AuthRequest, res) => {
     const { postId } = req.params;
 
-    const userId = getUserIdFromHeaders(req);
+    const {userId} = req;
 
     const findQuery: RootFilterQuery<PostRatingType> = {
         userId,
@@ -23,10 +23,10 @@ router.get('/:postId', async (req, res) => {
 });
 
 // /post-rating/:postId
-router.post('/:postId', async (req, res) => {
+router.post('/:postId', async (req: AuthRequest, res) => {
     const { postId } = req.params;
 
-    const userId = getUserIdFromHeaders(req);
+    const {userId} = req;
 
     if (!userId || !postId) {
         return res.json({

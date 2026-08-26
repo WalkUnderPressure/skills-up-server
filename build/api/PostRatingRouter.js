@@ -14,12 +14,11 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
 const PostRatingModel_1 = require("../models/PostRatingModel");
-const getUserIdFromHeaders_1 = __importDefault(require("../lib/getUserIdFromHeaders"));
 const router = express_1.default.Router();
 // /post-rating/:postId
 router.get('/:postId', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const { postId } = req.params;
-    const userId = (0, getUserIdFromHeaders_1.default)(req);
+    const { userId } = req;
     const findQuery = {
         userId,
         postId,
@@ -31,7 +30,7 @@ router.get('/:postId', (req, res) => __awaiter(void 0, void 0, void 0, function*
 router.post('/:postId', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     var _a, _b;
     const { postId } = req.params;
-    const userId = (0, getUserIdFromHeaders_1.default)(req);
+    const { userId } = req;
     if (!userId || !postId) {
         return res.json({
             status: 400,

@@ -1,4 +1,5 @@
 const bcrypt = require('bcrypt');
+const { genRandomImage } = require('../mocks/image');
 
 const salt = 10;
 
@@ -13,12 +14,14 @@ module.exports = {
         "username": "admin",
         "password": bcrypt.hashSync('admin', salt),
         "roles": ["ADMIN"],
+        avatar: genRandomImage(),
       },
       {
         "id": "2",
         "username": "user",
         "password": bcrypt.hashSync('user', salt),
         "roles": ["USER"],
+        avatar: genRandomImage(),
       }
     ];
 

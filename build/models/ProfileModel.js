@@ -15,7 +15,6 @@ const ProfileSchema = new mongoose_1.Schema({
     currency: { type: String },
     country: { type: String },
     city: { type: String },
-    avatar: { type: String },
 });
 exports.ProfileSchema = ProfileSchema;
 // const ProfileModel = model('profiles', ProfileSchema);
