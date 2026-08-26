@@ -20,7 +20,6 @@ const UserSchema = new mongoose_1.Schema({
         theme: { type: String, default: themes_1.ThemesMap.Light },
         lang: { type: String, default: 'en' },
     },
-    avatar: { type: String },
 });
 exports.UserSchema = UserSchema;
 // const UserModel = model('users', UserSchema);

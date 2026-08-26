@@ -12,6 +12,7 @@ const ProfileSchema = new Schema<Profile>({
     currency: { type: String },
     country: { type: String },
     city: { type: String },
+    avatar: { type: String },
 });
 
 // const ProfileModel = model('profiles', ProfileSchema);

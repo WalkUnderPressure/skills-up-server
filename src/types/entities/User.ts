@@ -9,5 +9,4 @@ export type User = {
     roles: Array<string>;
     features: FeatureFlags;
     settings: UserSettings;
-    avatar: string,
 }

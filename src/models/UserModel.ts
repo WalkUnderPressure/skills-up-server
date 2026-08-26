@@ -17,7 +17,6 @@ const UserSchema = new Schema<User>({
         theme: { type: String, default: ThemesMap.Light },
         lang: { type: String, default: 'en' },
     },
-    avatar: { type: String },
 });
 
 // const UserModel = model('users', UserSchema);
