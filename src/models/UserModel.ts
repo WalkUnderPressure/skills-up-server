@@ -17,6 +17,7 @@ const UserSchema = new Schema<User>({
         theme: { type: String, default: ThemesMap.Light },
         lang: { type: String, default: 'en' },
     },
+    jsonSettings: { type: Schema.Types.Mixed, default: {} },
 });
 
 // const UserModel = model('users', UserSchema);

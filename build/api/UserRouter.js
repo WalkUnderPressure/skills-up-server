@@ -54,7 +54,8 @@ router.patch('/:userId', (req, res) => __awaiter(void 0, void 0, void 0, functio
     }
     const mergedSettings = Object.assign(Object.assign({}, currentUser.settings), updateUserData.settings);
     const mergedFeatures = Object.assign(Object.assign({}, currentUser.features), updateUserData.features);
-    const newUserData = Object.assign(Object.assign({}, updateUserData), { settings: mergedSettings, features: mergedFeatures });
+    const mergedJsonSettings = Object.assign(Object.assign({}, currentUser.jsonSettings), updateUserData.jsonSettings);
+    const newUserData = Object.assign(Object.assign({}, updateUserData), { settings: mergedSettings, features: mergedFeatures, jsonSettings: mergedJsonSettings });
     const user = yield UserModel_1.UserModel.findOneAndUpdate({ _id: userId }, { $set: newUserData }, { upsert: false, returnDocument: 'after' });
     if (!user) {
         return res.status(403).json({ status: 403, message: 'User with provided credentials not found!' });

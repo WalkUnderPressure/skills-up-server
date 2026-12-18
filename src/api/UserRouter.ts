@@ -2,6 +2,7 @@ import express, { Router } from "express";
 
 import { FeatureFlags } from '../types/entities/FeatureFlags';
 import { UserSettings } from '../types/entities/UserSettings';
+import { JsonSettings } from '../types/entities/JsonSettings';
 import { UserModel } from '../models/UserModel';
 import { User } from '../types/entities/User';
 import { AuthRequest } from '../types/auth';
@@ -43,7 +44,7 @@ router.get('/me', async (req: AuthRequest, res) => {
 // /users/:userId
 router.patch('/:userId', async (req, res) => {
   const { userId } = req.params;
-  const updateUserData = req.body;
+  const updateUserData = req.body as User;
 
   const currentUser = await UserModel.findById(userId);
   if (!currentUser) {
@@ -55,15 +56,21 @@ router.patch('/:userId', async (req, res) => {
     ...updateUserData.settings,
   };
 
-    const mergedFeatures: FeatureFlags = {
+  const mergedFeatures: FeatureFlags = {
     ...currentUser.features,
     ...updateUserData.features,
+  };
+
+    const mergedJsonSettings: JsonSettings = {
+    ...currentUser.jsonSettings,
+    ...updateUserData.jsonSettings,
   };
 
   const newUserData: User = {
     ...updateUserData,
     settings: mergedSettings,
-    features: mergedFeatures
+    features: mergedFeatures,
+    jsonSettings: mergedJsonSettings,
   };
 
   const user = await UserModel.findOneAndUpdate(
