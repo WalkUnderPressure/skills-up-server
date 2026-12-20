@@ -1,15 +1,17 @@
-import express, { Router } from "express";
+import express, { Router, Response } from "express";
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import type { SignOptions } from 'jsonwebtoken';
 
 import deleteFieldFrom from '../lib/deleteFieldFrom';
+import { getCookieMaxAgeMs, isCookieSecureEnabled, getSameSite } from '../lib/cookie';
 import { UserModel } from "../models/UserModel";
 import { JwtPayload } from '../types/auth';
 
 const router: Router = express.Router();
 
 // /auth/sign-in/
-router.post('/sign-in/', async (req, res) => {
+router.post('/sign-in/', async (req, res: Response) => {
     const { username, password } = req.body;
 
     const user = await UserModel.findOne({ username }).select('+password');
@@ -29,11 +31,35 @@ router.post('/sign-in/', async (req, res) => {
         userId: String(user._id),
     }
 
-    const token = jwt.sign(jwtData, jwtSecretKey);
+    const signOptions: SignOptions = {
+        expiresIn: process.env.JWT_EXPIRES_IN as SignOptions['expiresIn'],
+    };
+
+    const token = jwt.sign(jwtData, jwtSecretKey, signOptions);
+
+    res.cookie('token', token, {
+        httpOnly: true,
+        secure: isCookieSecureEnabled(),
+        sameSite: getSameSite(),
+        maxAge: getCookieMaxAgeMs(),
+        path: '/',
+    });
 
     const userData = deleteFieldFrom(user.toObject(), 'password');
 
-    return res.json({ token, user: userData });
+    return res.json({ user: userData });
+});
+
+// /auth/sign-out/
+router.post('/sign-out/', (_req, res) => {
+    res.clearCookie('token', {
+        httpOnly: true,
+        secure: isCookieSecureEnabled(),
+        sameSite: getSameSite(),
+        path: '/',
+    });
+
+    return res.json({ message: 'Signed out successfully' });
 });
 
 export default router;

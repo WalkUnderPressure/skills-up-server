@@ -15,6 +15,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
 const dotenv_1 = __importDefault(require("dotenv"));
 const cors_1 = __importDefault(require("cors"));
+const cookie_parser_1 = __importDefault(require("cookie-parser"));
 const path_1 = __importDefault(require("path"));
 const IS_DEV = Boolean(process.env.NODE_ENV === 'dev');
 let dotEnvConfig = {};
@@ -39,8 +40,13 @@ const auth_1 = __importDefault(require("./middlewares/auth"));
 // Another imports
 const print_1 = require("./lib/print");
 const app = (0, express_1.default)();
-app.use((0, cors_1.default)());
+const corsOrigin = process.env.CORS_ORIGIN || (IS_DEV ? true : undefined);
+app.use((0, cors_1.default)({
+    origin: corsOrigin,
+    credentials: true,
+}));
 app.use(express_1.default.json());
+app.use((0, cookie_parser_1.default)());
 // Add requests logger
 app.use(logger_1.default);
 app.get('/', (req, res) => {

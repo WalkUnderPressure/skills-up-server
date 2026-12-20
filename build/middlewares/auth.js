@@ -12,7 +12,7 @@ const authMiddleware = (req, res, next) => {
         return res.status(500).send({ error: "JWT secret key is not defined!" });
     }
     try {
-        const token = (_b = (_a = req.header('Authorization')) === null || _a === void 0 ? void 0 : _a.replace('Bearer ', '')) !== null && _b !== void 0 ? _b : '';
+        const token = (_b = (_a = req.cookies) === null || _a === void 0 ? void 0 : _a.token) !== null && _b !== void 0 ? _b : '';
         if (!token) {
             return res.status(401).send({ error: "No token provided!" });
         }

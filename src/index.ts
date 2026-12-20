@@ -1,6 +1,7 @@
 import express, { Request, Response, NextFunction } from 'express';
 import dotenv, { DotenvConfigOptions } from "dotenv";
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import path from 'path';
 
 const IS_DEV = Boolean(process.env.NODE_ENV === 'dev');
@@ -34,8 +35,14 @@ import { logServerConnection } from './lib/print';
 
 const app = express();
 
-app.use(cors());
+const corsOrigin = process.env.CORS_ORIGIN || (IS_DEV ? true : undefined);
+
+app.use(cors({
+  origin: corsOrigin,
+  credentials: true,
+}));
 app.use(express.json());
+app.use(cookieParser());
 
 // Add requests logger
 app.use(loggerMiddleware);

@@ -16,6 +16,7 @@ const express_1 = __importDefault(require("express"));
 const bcrypt_1 = __importDefault(require("bcrypt"));
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const deleteFieldFrom_1 = __importDefault(require("../lib/deleteFieldFrom"));
+const cookie_1 = require("../lib/cookie");
 const UserModel_1 = require("../models/UserModel");
 const router = express_1.default.Router();
 // /auth/sign-in/
@@ -35,8 +36,28 @@ router.post('/sign-in/', (req, res) => __awaiter(void 0, void 0, void 0, functio
         time: Date.now(),
         userId: String(user._id),
     };
-    const token = jsonwebtoken_1.default.sign(jwtData, jwtSecretKey);
+    const signOptions = {
+        expiresIn: process.env.JWT_EXPIRES_IN,
+    };
+    const token = jsonwebtoken_1.default.sign(jwtData, jwtSecretKey, signOptions);
+    res.cookie('token', token, {
+        httpOnly: true,
+        secure: (0, cookie_1.isCookieSecureEnabled)(),
+        sameSite: (0, cookie_1.getSameSite)(),
+        maxAge: (0, cookie_1.getCookieMaxAgeMs)(),
+        path: '/',
+    });
     const userData = (0, deleteFieldFrom_1.default)(user.toObject(), 'password');
-    return res.json({ token, user: userData });
+    return res.json({ user: userData });
 }));
+// /auth/sign-out/
+router.post('/sign-out/', (_req, res) => {
+    res.clearCookie('token', {
+        httpOnly: true,
+        secure: (0, cookie_1.isCookieSecureEnabled)(),
+        sameSite: (0, cookie_1.getSameSite)(),
+        path: '/',
+    });
+    return res.json({ message: 'Signed out successfully' });
+});
 exports.default = router;
