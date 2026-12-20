@@ -21,7 +21,10 @@ const authMiddleware = (req: AuthRequest, res: Response, next: NextFunction) => 
     const verified = jwt.verify(token, jwtSecretKey) as JwtPayload;
 
     if (verified) {
-      req.userId = verified.userId;
+      req.user = {
+        id: verified.userId,
+        roles: verified.roles ?? [],
+      };
 
       return next();
     } else {

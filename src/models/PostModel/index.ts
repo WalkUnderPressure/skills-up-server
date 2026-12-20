@@ -13,6 +13,7 @@ type PostType = {
     tags: Array<string>;
     blocks: Array<PostBlock>;
     userId: string;
+    published: boolean;
 }
 
 const PostSchema = new Schema({
@@ -24,6 +25,7 @@ const PostSchema = new Schema({
     tags: { type: Array<String> },
     blocks: { type: Array<PostBlock> },
     userId: { type: Schema.ObjectId },
+    published: { type: Boolean, default: true },
 });
 
 // Define virtual for population

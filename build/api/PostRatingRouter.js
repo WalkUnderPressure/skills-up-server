@@ -18,7 +18,7 @@ const router = express_1.default.Router();
 // /post-rating/:postId
 router.get('/:postId', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const { postId } = req.params;
-    const { userId } = req;
+    const { id: userId } = req.user;
     const findQuery = {
         userId,
         postId,
@@ -30,7 +30,7 @@ router.get('/:postId', (req, res) => __awaiter(void 0, void 0, void 0, function*
 router.post('/:postId', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     var _a, _b;
     const { postId } = req.params;
-    const { userId } = req;
+    const { id: userId } = req.user;
     if (!userId || !postId) {
         return res.json({
             status: 400,

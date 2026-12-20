@@ -1,6 +1,6 @@
 import type { Post } from '../types/entities/Post';
+import type { UserRoles } from '../types/auth/roles';
 
-export type UserRoles = 'GUEST' | 'USER' | 'ADMIN';
 
 export type BaseAction = 'view' | 'create' | 'update' | 'delete';
 

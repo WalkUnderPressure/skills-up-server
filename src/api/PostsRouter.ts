@@ -64,7 +64,7 @@ router.get('/', async (req, res) => {
 // /posts/
 router.post('', async (req: AuthRequest, res) => {
     const { id, userId, ...postData } = req.body;
-    const { userId: currentUserId } = req;
+    const { id: currentUserId } = req.user!;
 
     try {
         const savedPost = await (await PostModel.create({

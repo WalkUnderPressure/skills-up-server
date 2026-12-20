@@ -10,7 +10,7 @@ const router: Router = express.Router();
 router.get('/:postId', async (req: AuthRequest, res) => {
     const { postId } = req.params;
 
-    const {userId} = req;
+    const { id: userId } = req.user!;
 
     const findQuery: RootFilterQuery<PostRatingType> = {
         userId,
@@ -26,7 +26,7 @@ router.get('/:postId', async (req: AuthRequest, res) => {
 router.post('/:postId', async (req: AuthRequest, res) => {
     const { postId } = req.params;
 
-    const {userId} = req;
+    const { id: userId } = req.user!;
 
     if (!userId || !postId) {
         return res.json({

@@ -15,6 +15,7 @@ const PostSchema = new mongoose_1.Schema({
     tags: { type: (Array) },
     blocks: { type: (Array) },
     userId: { type: mongoose_1.Schema.ObjectId },
+    published: { type: Boolean, default: true },
 });
 exports.PostSchema = PostSchema;
 // Define virtual for population

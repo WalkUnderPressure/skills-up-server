@@ -33,7 +33,7 @@ router.get('/:userId', (req, res, next) => __awaiter(void 0, void 0, void 0, fun
 }));
 // /users/me
 router.get('/me', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const { userId } = req;
+    const { id: userId } = req.user;
     try {
         const user = yield UserModel_1.UserModel.findOne({ _id: userId });
         return res.json(user);

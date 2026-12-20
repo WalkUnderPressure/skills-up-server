@@ -29,6 +29,7 @@ router.post('/sign-in/', async (req, res: Response) => {
     const jwtData: JwtPayload = {
         time:  Date.now(),
         userId: String(user._id),
+        roles: user.roles ?? [],
     }
 
     const signOptions: SignOptions = {

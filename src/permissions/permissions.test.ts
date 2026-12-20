@@ -1,4 +1,5 @@
-import { hasPermission, type UserRoles, type AuthUser } from './index';
+import { hasPermission, type AuthUser } from '.';
+import { UserRoles } from '../types/auth/roles';
 import type { Post } from '../types/entities/Post';
 
 const mongoObjectId = function () {

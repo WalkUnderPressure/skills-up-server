@@ -22,7 +22,7 @@ const DEFAULT_PAGE = 1;
 router.get('/', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     var _a, _b;
     const { _limit = DEFAULT_PER_PAGE, _page = DEFAULT_PAGE, } = req.query;
-    const { userId } = req;
+    const { id: userId } = req.user;
     const limit = (_a = Number.parseInt(String(_limit))) !== null && _a !== void 0 ? _a : DEFAULT_PER_PAGE;
     const page = (_b = Number.parseInt(String(_page))) !== null && _b !== void 0 ? _b : DEFAULT_PAGE;
     const skip = Math.max((page - 1) * limit, 0);

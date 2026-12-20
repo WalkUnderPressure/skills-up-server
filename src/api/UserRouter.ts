@@ -29,7 +29,7 @@ router.get('/:userId', async (req, res, next) => {
 
 // /users/me
 router.get('/me', async (req: AuthRequest, res) => {
-  const { userId } = req;
+  const { id: userId } = req.user!;
 
   try {
     const user = await UserModel.findOne({ _id: userId });

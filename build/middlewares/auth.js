@@ -18,7 +18,6 @@ const authMiddleware = (req, res, next) => {
         }
         const verified = jsonwebtoken_1.default.verify(token, jwtSecretKey);
         if (verified) {
-            req.userId = verified.userId;
             req.user = {
                 id: verified.userId,
                 roles: (_c = verified.roles) !== null && _c !== void 0 ? _c : [],

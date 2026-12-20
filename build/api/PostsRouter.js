@@ -71,7 +71,7 @@ router.get('/', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
 // /posts/
 router.post('', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const _a = req.body, { id, userId } = _a, postData = __rest(_a, ["id", "userId"]);
-    const { userId: currentUserId } = req;
+    const { id: currentUserId } = req.user;
     try {
         const savedPost = yield (yield PostModel_1.PostModel.create(Object.assign(Object.assign({}, postData), { userId: currentUserId }))).populate('profile');
         return res.json(savedPost);

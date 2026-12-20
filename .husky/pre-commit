@@ -1,2 +1,4 @@
 npm run build
 npm run add-build
+npm run lint:ts
+npm run test

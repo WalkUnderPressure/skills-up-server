@@ -16,7 +16,7 @@ router.get('/', async (req: AuthRequest, res) => {
         _limit = DEFAULT_PER_PAGE, _page = DEFAULT_PAGE,
     } = req.query;
 
-    const {userId} = req;
+    const { id: userId } = req.user!;
 
     const limit = Number.parseInt(String(_limit)) ?? DEFAULT_PER_PAGE;
     const page = Number.parseInt(String(_page)) ?? DEFAULT_PAGE;
