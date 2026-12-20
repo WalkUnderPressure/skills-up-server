@@ -11,4 +11,5 @@ export type Post = {
     tags: Array<string>,
     blocks: Array<PostBlock>,
     userId: ObjectId,
+    published: boolean,
 }

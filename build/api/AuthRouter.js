@@ -21,7 +21,7 @@ const UserModel_1 = require("../models/UserModel");
 const router = express_1.default.Router();
 // /auth/sign-in/
 router.post('/sign-in/', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    var _a, _b;
+    var _a, _b, _c;
     const { username, password } = req.body;
     const user = yield UserModel_1.UserModel.findOne({ username }).select('+password');
     if (!user) {
@@ -35,6 +35,7 @@ router.post('/sign-in/', (req, res) => __awaiter(void 0, void 0, void 0, functio
     const jwtData = {
         time: Date.now(),
         userId: String(user._id),
+        roles: (_c = user.roles) !== null && _c !== void 0 ? _c : [],
     };
     const signOptions = {
         expiresIn: process.env.JWT_EXPIRES_IN,
