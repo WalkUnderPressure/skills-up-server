@@ -1,8 +1,8 @@
 const { faker } = require('@faker-js/faker');
 
-const posts = require('../mocks/posts');
-const { randomInArray } = require('../common');
 const { genRandomImage } = require('../mocks/image');
+const { randomInArray } = require('../common');
+const posts = require('../mocks/posts');
 
 module.exports = {
   /**
@@ -18,7 +18,7 @@ module.exports = {
       const randomImg = genRandomImage();
 
       POSTS.push({
-        id: faker.string.uuid().slice(0, 8),
+        id: createObjectId(),
         userId: userId,
         title: faker.word.words({ count: { min: 3, max: 15 } }),
         subtitle: faker.word.words({ count: { min: 3, max: 15 } }),
@@ -56,7 +56,7 @@ module.exports = {
   /**
    * @type {import('migrate-mongo').down}
   */
-  async down(db, client) {
+  async down(db) {
     db.collection('posts').deleteMany({});
   },
 };

@@ -24,10 +24,17 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
-const PostModel_1 = require("../models/PostModel");
+const rbac_1 = require("../../middlewares/rbac");
+const PostModel_1 = require("../../models/PostModel");
 const router = express_1.default.Router();
 // /posts/:postId
-router.get('/:postId', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.get('/:postId', (0, rbac_1.enforcePermission)({
+    resource: 'posts',
+    action: 'view',
+    loadData: (req) => __awaiter(void 0, void 0, void 0, function* () {
+        return PostModel_1.PostModel.findOne({ _id: req.params.postId }).populate('profile');
+    }),
+}), (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const { postId } = req.params;
     try {
         const post = yield PostModel_1.PostModel.findOne({ _id: postId }).populate('profile');
@@ -41,7 +48,7 @@ const DEFAULT_PER_PAGE = 20;
 const DEFAULT_PAGE = 1;
 // /posts/?_limit=10&_page=2&_sort=views&_order=asc&tags=IT&q=async
 router.get('/', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    var _a, _b;
+    var _a, _b, _c;
     const { _limit = DEFAULT_PER_PAGE, _page = DEFAULT_PAGE, _sort = '', _order = 'asc', tags = [], q = '', } = req.query;
     const limit = (_a = Number.parseInt(String(_limit))) !== null && _a !== void 0 ? _a : DEFAULT_PER_PAGE;
     const page = (_b = Number.parseInt(String(_page))) !== null && _b !== void 0 ? _b : DEFAULT_PAGE;
@@ -60,6 +67,7 @@ router.get('/', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     if (_sort && _order) {
         sortQuery.push([String(_sort), _order]);
     }
+    (0, rbac_1.applyListFilter)((_c = req.user) !== null && _c !== void 0 ? _c : null, findQuery);
     const posts = yield PostModel_1.PostModel
         .find(findQuery)
         .sort(sortQuery)
@@ -69,7 +77,10 @@ router.get('/', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     return res.json(posts);
 }));
 // /posts/
-router.post('', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.post('', (0, rbac_1.enforcePermission)({
+    resource: 'posts',
+    action: 'create',
+}), (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const _a = req.body, { id, userId } = _a, postData = __rest(_a, ["id", "userId"]);
     const { id: currentUserId } = req.user;
     try {
@@ -81,7 +92,13 @@ router.post('', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     }
 }));
 // /posts/:postId
-router.delete('/:postId', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+router.delete('/:postId', (0, rbac_1.enforcePermission)({
+    resource: 'posts',
+    action: 'delete',
+    loadData: (req) => __awaiter(void 0, void 0, void 0, function* () {
+        return PostModel_1.PostModel.findOne({ _id: req.params.postId }).populate('profile');
+    }),
+}), (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     const { postId } = req.params;
     try {
         yield PostModel_1.PostModel.deleteOne({ _id: postId });

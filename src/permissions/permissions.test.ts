@@ -1,29 +1,28 @@
-import { hasPermission, type AuthUser } from '.';
-import { UserRoles } from '../types/auth/roles';
 import type { Post } from '../types/entities/Post';
+import createObjectId from '../lib/createObjectId';
+import { UserRoles } from '../types/auth/roles';
+import { AuthUser } from '../types/auth';
+import { hasPermission } from '.';
 
-const mongoObjectId = function () {
-  const timestamp = (new Date().getTime() / 1000 | 0).toString(16);
-  return timestamp + 'xxxxxxxxxxxxxxxx'.replace(/[x]/g, function () {
-    return (Math.random() * 16 | 0).toString(16);
-  }).toLowerCase();
+const makeUser = (roles: Array<UserRoles>): AuthUser => ({ id: createObjectId(), roles });
+
+const makePost = (overrides: Partial<Post> = {}): Post => {
+  const userId = createObjectId();
+
+  return {
+    _id: userId,
+    title: 'test',
+    subtitle: 'test',
+    img: 'test.jpg',
+    views: 0,
+    createdAt: Date.now(),
+    tags: [],
+    blocks: [],
+    userId: userId,
+    published: true,
+    ...overrides,
+  }
 };
-
-const makeUser = (roles: Array<UserRoles>): AuthUser => ({ id: mongoObjectId(), roles });
-
-const makePost = (overrides: Partial<Post> = {}): Post => ({
-  _id: mongoObjectId() as unknown as Post['_id'],
-  title: 'test',
-  subtitle: 'test',
-  img: 'test.jpg',
-  views: 0,
-  createdAt: Date.now(),
-  tags: [],
-  blocks: [],
-  userId: makeUser([]).id as unknown as Post['userId'],
-  published: true,
-  ...overrides,
-});
 
 const guest = makeUser(['GUEST']);
 const user = makeUser(['USER']);
@@ -45,7 +44,7 @@ describe('hasPermission', () => {
     });
 
     it('update own post is denied', () => {
-      expect(hasPermission({ user: guest, resource: 'posts', action: 'update', data: makePost({ userId: guest.id as unknown as Post['userId'] }) })).toBe(false);
+      expect(hasPermission({ user: guest, resource: 'posts', action: 'update', data: makePost({ userId: guest.id  }) })).toBe(false);
     });
 
     it('delete is denied', () => {
@@ -59,11 +58,11 @@ describe('hasPermission', () => {
     });
 
     it('view own unpublished draft is allowed', () => {
-      expect(hasPermission({ user, resource: 'posts', action: 'view', data: makePost({ published: false, userId: user.id as unknown as Post['userId'] }) })).toBe(true);
+      expect(hasPermission({ user, resource: 'posts', action: 'view', data: makePost({ published: false, userId: user.id  }) })).toBe(true);
     });
 
     it('view other user unpublished draft is denied', () => {
-      expect(hasPermission({ user, resource: 'posts', action: 'view', data: makePost({ published: false, userId: otherUser.id as unknown as Post['userId'] }) })).toBe(false);
+      expect(hasPermission({ user, resource: 'posts', action: 'view', data: makePost({ published: false, userId: otherUser.id  }) })).toBe(false);
     });
 
     it('create is allowed', () => {
@@ -71,25 +70,25 @@ describe('hasPermission', () => {
     });
 
     it('update own post is allowed', () => {
-      expect(hasPermission({ user, resource: 'posts', action: 'update', data: makePost({ userId: user.id as unknown as Post['userId'] }) })).toBe(true);
+      expect(hasPermission({ user, resource: 'posts', action: 'update', data: makePost({ userId: user.id  }) })).toBe(true);
     });
 
     it('update other user post is denied', () => {
-      expect(hasPermission({ user, resource: 'posts', action: 'update', data: makePost({ userId: otherUser.id as unknown as Post['userId'] }) })).toBe(false);
+      expect(hasPermission({ user, resource: 'posts', action: 'update', data: makePost({ userId: otherUser.id  }) })).toBe(false);
     });
 
     it('delete own post is allowed', () => {
-      expect(hasPermission({ user, resource: 'posts', action: 'delete', data: makePost({ userId: user.id as unknown as Post['userId'] }) })).toBe(true);
+      expect(hasPermission({ user, resource: 'posts', action: 'delete', data: makePost({ userId: user.id  }) })).toBe(true);
     });
 
     it('delete other user post is denied', () => {
-      expect(hasPermission({ user, resource: 'posts', action: 'delete', data: makePost({ userId: otherUser.id as unknown as Post['userId'] }) })).toBe(false);
+      expect(hasPermission({ user, resource: 'posts', action: 'delete', data: makePost({ userId: otherUser.id  }) })).toBe(false);
     });
   });
 
   describe('ADMIN', () => {
     it('view any post is allowed', () => {
-      expect(hasPermission({ user: admin, resource: 'posts', action: 'view', data: makePost({ published: false, userId: otherUser.id as unknown as Post['userId'] }) })).toBe(true);
+      expect(hasPermission({ user: admin, resource: 'posts', action: 'view', data: makePost({ published: false, userId: otherUser.id  }) })).toBe(true);
     });
 
     it('create is allowed', () => {
@@ -97,11 +96,11 @@ describe('hasPermission', () => {
     });
 
     it('update any post is allowed', () => {
-      expect(hasPermission({ user: admin, resource: 'posts', action: 'update', data: makePost({ userId: otherUser.id as unknown as Post['userId'] }) })).toBe(true);
+      expect(hasPermission({ user: admin, resource: 'posts', action: 'update', data: makePost({ userId: otherUser.id  }) })).toBe(true);
     });
 
     it('delete any post is allowed', () => {
-      expect(hasPermission({ user: admin, resource: 'posts', action: 'delete', data: makePost({ userId: otherUser.id as unknown as Post['userId'] }) })).toBe(true);
+      expect(hasPermission({ user: admin, resource: 'posts', action: 'delete', data: makePost({ userId: otherUser.id  }) })).toBe(true);
     });
   });
 

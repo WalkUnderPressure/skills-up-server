@@ -1,5 +1,6 @@
+import { ObjectId } from 'mongodb';
+
 import PostBlock from '../../../models/PostModel/PostBlock';
-import { ObjectId } from 'mongoose';
 
 export type Post = {
     _id: ObjectId;

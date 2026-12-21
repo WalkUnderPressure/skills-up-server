@@ -1,14 +1,15 @@
 "use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-const _1 = require(".");
-const mongoObjectId = function () {
-    const timestamp = (new Date().getTime() / 1000 | 0).toString(16);
-    return timestamp + 'xxxxxxxxxxxxxxxx'.replace(/[x]/g, function () {
-        return (Math.random() * 16 | 0).toString(16);
-    }).toLowerCase();
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
 };
-const makeUser = (roles) => ({ id: mongoObjectId(), roles });
-const makePost = (overrides = {}) => (Object.assign({ _id: mongoObjectId(), title: 'test', subtitle: 'test', img: 'test.jpg', views: 0, createdAt: Date.now(), tags: [], blocks: [], userId: makeUser([]).id, published: true }, overrides));
+Object.defineProperty(exports, "__esModule", { value: true });
+const createObjectId_1 = __importDefault(require("../lib/createObjectId"));
+const _1 = require(".");
+const makeUser = (roles) => ({ id: (0, createObjectId_1.default)(), roles });
+const makePost = (overrides = {}) => {
+    const userId = (0, createObjectId_1.default)();
+    return Object.assign({ _id: userId, title: 'test', subtitle: 'test', img: 'test.jpg', views: 0, createdAt: Date.now(), tags: [], blocks: [], userId: userId, published: true }, overrides);
+};
 const guest = makeUser(['GUEST']);
 const user = makeUser(['USER']);
 const admin = makeUser(['ADMIN']);

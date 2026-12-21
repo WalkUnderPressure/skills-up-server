@@ -1,4 +1,5 @@
-import { ObjectId } from 'mongoose';
+import { ObjectId } from "mongodb";
+
 import { FeatureFlags } from './FeatureFlags';
 import { UserSettings } from './UserSettings';
 import { JsonSettings } from './JsonSettings';

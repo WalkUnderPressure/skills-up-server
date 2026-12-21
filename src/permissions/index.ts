@@ -1,13 +1,8 @@
-import type { Post } from '../types/entities/Post';
 import type { UserRoles } from '../types/auth/roles';
-
+import type { Post } from '../types/entities/Post';
+import type { AuthUser } from '../types/auth';
 
 export type BaseAction = 'view' | 'create' | 'update' | 'delete';
-
-export interface AuthUser {
-  id: string;
-  roles: Array<UserRoles>;
-}
 
 export type PostAction = BaseAction;
 
@@ -36,7 +31,7 @@ type PostDataMap = {
 const permissions: Record<UserRoles, PermissionsMap> = {
   GUEST: {
     posts: {
-      view: (_user: AuthUser | null, post: Post | null) => Boolean(post?.published),
+      view: (_user, post) => Boolean(post?.published),
       create: false,
       update: false,
       delete: false,
@@ -44,16 +39,16 @@ const permissions: Record<UserRoles, PermissionsMap> = {
   },
   USER: {
     posts: {
-      view: (_user: AuthUser | null, post: Post | null) =>
+      view: (user, post) =>
         Boolean(
           post?.published ||
-            (post?.userId && _user?.id && post.userId.toString() === _user.id)
+            (post?.userId && user?.id && post.userId.equals(user.id))
         ),
-      create: (_user: AuthUser | null) => Boolean(_user?.roles.includes('USER')),
-      update: (_user: AuthUser | null, post: Post | null) =>
-        Boolean(_user && post && post.userId.toString() === _user.id),
-      delete: (_user: AuthUser | null, post: Post | null) =>
-        Boolean(_user && post && post.userId.toString() === _user.id),
+      create: (user) => Boolean(user?.roles.includes('USER')),
+      update: (user, post) =>
+        Boolean(user && post && post.userId.equals(user.id)),
+      delete: (user, post) =>
+        Boolean(user && post && post.userId.equals(user.id)),
     },
   },
   ADMIN: {

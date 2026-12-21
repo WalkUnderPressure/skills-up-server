@@ -1,12 +1,20 @@
-import { RootFilterQuery, SortOrder, ObjectId } from "mongoose";
+import { RootFilterQuery, SortOrder } from "mongoose";
 import express, { Router } from "express";
 
-import { PostModel, PostType } from '../models/PostModel';
-import { AuthRequest } from '../types/auth';
+import { enforcePermission, applyListFilter } from '../../middlewares/rbac';
+import { PostModel, PostType } from '../../models/PostModel';
+import { AuthRequest } from '../../types/auth';
+
 const router: Router = express.Router();
 
 // /posts/:postId
-router.get('/:postId', async (req, res) => {
+router.get('/:postId', enforcePermission({
+  resource: 'posts',
+  action: 'view',
+  loadData: async (req) => {
+    return PostModel.findOne({ _id: req.params.postId }).populate('profile');
+  },
+}), async (req, res) => {
     const { postId } = req.params;
 
     try {
@@ -22,7 +30,7 @@ const DEFAULT_PER_PAGE = 20;
 const DEFAULT_PAGE = 1;
 
 // /posts/?_limit=10&_page=2&_sort=views&_order=asc&tags=IT&q=async
-router.get('/', async (req, res) => {
+router.get('/', async (req: AuthRequest, res) => {
     const {
         _limit = DEFAULT_PER_PAGE, _page = DEFAULT_PAGE,
         _sort = '', _order = 'asc',
@@ -51,6 +59,8 @@ router.get('/', async (req, res) => {
         sortQuery.push([String(_sort), _order as SortOrder]);
     }
 
+    applyListFilter(req.user ?? null, findQuery);
+
     const posts = await PostModel
         .find(findQuery)
         .sort(sortQuery)
@@ -62,7 +72,10 @@ router.get('/', async (req, res) => {
 });
 
 // /posts/
-router.post('', async (req: AuthRequest, res) => {
+router.post('', enforcePermission({
+  resource: 'posts',
+  action: 'create',
+}), async (req: AuthRequest, res) => {
     const { id, userId, ...postData } = req.body;
     const { id: currentUserId } = req.user!;
 
@@ -79,7 +92,13 @@ router.post('', async (req: AuthRequest, res) => {
 });
 
 // /posts/:postId
-router.delete('/:postId', async (req, res) => {
+router.delete('/:postId', enforcePermission({
+  resource: 'posts',
+  action: 'delete',
+  loadData: async (req) => {
+    return PostModel.findOne({ _id: req.params.postId }).populate('profile');
+  },
+}), async (req, res) => {
     const { postId } = req.params;
 
     try {

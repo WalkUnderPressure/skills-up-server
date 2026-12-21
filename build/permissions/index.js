@@ -12,11 +12,11 @@ const permissions = {
     },
     USER: {
         posts: {
-            view: (_user, post) => Boolean((post === null || post === void 0 ? void 0 : post.published) ||
-                ((post === null || post === void 0 ? void 0 : post.userId) && (_user === null || _user === void 0 ? void 0 : _user.id) && post.userId.toString() === _user.id)),
-            create: (_user) => Boolean(_user === null || _user === void 0 ? void 0 : _user.roles.includes('USER')),
-            update: (_user, post) => Boolean(_user && post && post.userId.toString() === _user.id),
-            delete: (_user, post) => Boolean(_user && post && post.userId.toString() === _user.id),
+            view: (user, post) => Boolean((post === null || post === void 0 ? void 0 : post.published) ||
+                ((post === null || post === void 0 ? void 0 : post.userId) && (user === null || user === void 0 ? void 0 : user.id) && post.userId.equals(user.id))),
+            create: (user) => Boolean(user === null || user === void 0 ? void 0 : user.roles.includes('USER')),
+            update: (user, post) => Boolean(user && post && post.userId.equals(user.id)),
+            delete: (user, post) => Boolean(user && post && post.userId.equals(user.id)),
         },
     },
     ADMIN: {
