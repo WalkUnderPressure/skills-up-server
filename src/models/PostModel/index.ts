@@ -38,6 +38,21 @@ PostSchema.virtual('profile', {
 PostSchema.set('toObject', { virtuals: true });
 PostSchema.set('toJSON', { virtuals: true });
 
+PostSchema.index({ title: 1, _id: 1 }, { name: 'title_1__id_1' });
+PostSchema.index({ subtitle: 1 }, { name: 'subtitle_1' });
+PostSchema.index({ createdAt: 1, _id: 1 }, { name: 'createdAt_1__id_1' });
+PostSchema.index({ published: 1, _id: 1 }, { name: 'published_1__id_1' });
+PostSchema.index(
+    { published: 1, createdAt: 1, _id: 1 },
+    { name: 'published_1_createdAt_1__id_1' },
+);
+PostSchema.index({ userId: 1, _id: 1 }, { name: 'userId_1__id_1' });
+PostSchema.index(
+    { userId: 1, createdAt: 1, _id: 1 },
+    { name: 'userId_1_createdAt_1__id_1' },
+);
+PostSchema.index({ views: 1, _id: 1 }, { name: 'views_1__id_1' });
+
 // const PostModel = model('posts', PostSchema);
 const PostModel = createModel<Post>('posts', PostSchema);
 

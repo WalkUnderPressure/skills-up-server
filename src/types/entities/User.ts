@@ -10,6 +10,7 @@ export type User = {
     username: string,
     password: string,
     roles: Array<UserRoles>;
+    createdAt: number;
     features: FeatureFlags;
     settings: UserSettings;
     jsonSettings: JsonSettings;

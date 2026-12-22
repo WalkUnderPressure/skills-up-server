@@ -8,6 +8,7 @@ const UserSchema = new Schema<User>({
     username: { type: String },
     password: { type: String, select: false },
     roles: { type: [String] },
+    createdAt: { type: Number, default: Date.now },
     features: {
         notifications: { type: Boolean, default: true },
         post_rating: { type: Boolean, default: true },
@@ -19,6 +20,14 @@ const UserSchema = new Schema<User>({
     },
     jsonSettings: { type: Schema.Types.Mixed, default: {} },
 });
+
+UserSchema.index({ username: 1, _id: 1 }, { name: 'username_1__id_1' });
+UserSchema.index({ roles: 1, _id: 1 }, { name: 'roles_1__id_1' });
+UserSchema.index({ createdAt: 1, _id: 1 }, { name: 'createdAt_1__id_1' });
+UserSchema.index(
+    { roles: 1, createdAt: 1, _id: 1 },
+    { name: 'roles_1_createdAt_1__id_1' },
+);
 
 // const UserModel = model('users', UserSchema);
 const UserModel = createModel<User>('users', UserSchema);
