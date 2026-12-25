@@ -1,11 +1,48 @@
-import { RootFilterQuery, SortOrder } from "mongoose";
+import { RootFilterQuery, SortOrder, Types } from "mongoose";
 import express, { Router } from "express";
+import { z } from 'zod';
 
 import { enforcePermission, applyListFilter } from '../../middlewares/rbac';
 import { PostModel, PostType } from '../../models/PostModel';
+import createObjectId from '../../lib/createObjectId';
+import { hasPermission } from '../../permissions';
 import { AuthRequest } from '../../types/auth';
 
 const router: Router = express.Router();
+
+const PostBlockSchema = z.discriminatedUnion('type', [
+  z.object({
+    id: z.string(),
+    type: z.literal('CODE'),
+    code: z.string(),
+  }),
+  z.object({
+    id: z.string(),
+    type: z.literal('IMAGE'),
+    src: z.string(),
+    title: z.string(),
+  }),
+  z.object({
+    id: z.string(),
+    type: z.literal('TEXT'),
+    paragraphs: z.array(z.string()),
+    title: z.string().optional(),
+  }),
+]);
+
+const EditablePostSchema = z.object({
+  title: z.string(),
+  subtitle: z.string(),
+  img: z.string(),
+  tags: z.array(z.string()),
+  blocks: z.array(PostBlockSchema),
+  published: z.boolean().optional(),
+});
+
+const CreatePostSchema = EditablePostSchema;
+const UpdatePostSchema = EditablePostSchema.partial().refine(
+  (post) => Object.keys(post).length > 0,
+);
 
 // /posts/:postId
 router.get('/:postId', enforcePermission({
@@ -75,19 +112,74 @@ router.get('/', async (req: AuthRequest, res) => {
 router.post('', enforcePermission({
   resource: 'posts',
   action: 'create',
-}), async (req: AuthRequest, res) => {
-    const { id, userId, ...postData } = req.body;
+}), async (req: AuthRequest, res, next) => {
+    const parsedPost = CreatePostSchema.safeParse(req.body);
+    if (!parsedPost.success) {
+        return res.status(400).json({ error: 'Invalid post data' });
+    }
+
     const { id: currentUserId } = req.user!;
 
     try {
         const savedPost = await (await PostModel.create({
-            ...postData,
+            ...parsedPost.data,
             userId: currentUserId,
         })).populate('profile');
 
         return res.json(savedPost);
     } catch (error) {
-        return res.json({ message: "Can't create post with provided data" });
+        return next(error);
+    }
+});
+
+// /posts/:postId
+router.patch('/:postId', async (req: AuthRequest, res, next) => {
+    if (!req.user) {
+        return res.status(401).json({ error: 'Unauthenticated' });
+    }
+
+    if (!Types.ObjectId.isValid(req.user.id)) {
+        return res.status(401).json({ error: 'Unauthenticated' });
+    }
+
+    if (!Types.ObjectId.isValid(req.params.postId)) {
+        return res.status(404).json({ error: 'Not found' });
+    }
+
+    try {
+        const post = await PostModel.findOne({ _id: req.params.postId });
+        if (!post) {
+            return res.status(404).json({ error: 'Not found' });
+        }
+
+        const permitted = hasPermission({
+            user: { ...req.user, id: createObjectId(req.user.id) },
+            resource: 'posts',
+            action: 'update',
+            data: post,
+        });
+        if (!permitted) {
+            return res.status(403).json({ error: 'Forbidden' });
+        }
+
+        const parsedPost = UpdatePostSchema.safeParse(req.body);
+        if (!parsedPost.success) {
+            return res.status(400).json({ error: 'Invalid post data' });
+        }
+
+        const updatedPost = await PostModel.findOneAndUpdate(
+            { _id: req.params.postId },
+            { $set: parsedPost.data },
+            { new: true, runValidators: true },
+        ).populate('profile');
+
+        if (!updatedPost) {
+            return res.status(404).json({ error: 'Not found' });
+        }
+
+        return res.json(updatedPost);
+    } catch (error) {
+        return next(error);
     }
 });
 

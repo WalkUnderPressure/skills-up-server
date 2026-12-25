@@ -35,6 +35,8 @@ const PostRatingRouter_1 = __importDefault(require("./api/PostRatingRouter"));
 const AuthRouter_1 = __importDefault(require("./api/AuthRouter"));
 const UserRouter_1 = __importDefault(require("./api/UserRouter"));
 const DashboardRouter_1 = __importDefault(require("./api/DashboardRouter"));
+const AgentRouter_1 = __importDefault(require("./api/AgentRouter"));
+const contracts_1 = require("./agent/contracts");
 // Import middlewares
 const logger_1 = __importDefault(require("./middlewares/logger"));
 const auth_1 = __importDefault(require("./middlewares/auth"));
@@ -56,6 +58,21 @@ app.get('/', (req, res) => {
 // temporary api-point
 app.get("/favicon.ico", (req, res) => {
     return res.status(204).end(); // No content, but successful response
+});
+app.use('/api/agent', AgentRouter_1.default);
+app.use('/api/agent', (error, _req, res, next) => {
+    if (res.headersSent) {
+        next(error);
+        return;
+    }
+    const status = typeof error === 'object' && error && 'status' in error &&
+        typeof error.status === 'number' && error.status >= 400 && error.status < 600
+        ? error.status
+        : 500;
+    res.status(status).json(contracts_1.ApiError.parse({
+        code: status === 400 ? 'BAD_REQUEST' : 'PROVIDER_ERROR',
+        message: status === 400 ? 'Invalid JSON request body.' : 'Agent API request failed.',
+    }));
 });
 app.use('/auth', AuthRouter_1.default);
 app.use(auth_1.default).use('/profiles', ProfilesRouter_1.default);
