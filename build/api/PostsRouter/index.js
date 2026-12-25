@@ -8,25 +8,47 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
         step((generator = generator.apply(thisArg, _arguments || [])).next());
     });
 };
-var __rest = (this && this.__rest) || function (s, e) {
-    var t = {};
-    for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
-        t[p] = s[p];
-    if (s != null && typeof Object.getOwnPropertySymbols === "function")
-        for (var i = 0, p = Object.getOwnPropertySymbols(s); i < p.length; i++) {
-            if (e.indexOf(p[i]) < 0 && Object.prototype.propertyIsEnumerable.call(s, p[i]))
-                t[p[i]] = s[p[i]];
-        }
-    return t;
-};
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
+const mongoose_1 = require("mongoose");
 const express_1 = __importDefault(require("express"));
+const zod_1 = require("zod");
 const rbac_1 = require("../../middlewares/rbac");
 const PostModel_1 = require("../../models/PostModel");
+const createObjectId_1 = __importDefault(require("../../lib/createObjectId"));
+const permissions_1 = require("../../permissions");
 const router = express_1.default.Router();
+const PostBlockSchema = zod_1.z.discriminatedUnion('type', [
+    zod_1.z.object({
+        id: zod_1.z.string(),
+        type: zod_1.z.literal('CODE'),
+        code: zod_1.z.string(),
+    }),
+    zod_1.z.object({
+        id: zod_1.z.string(),
+        type: zod_1.z.literal('IMAGE'),
+        src: zod_1.z.string(),
+        title: zod_1.z.string(),
+    }),
+    zod_1.z.object({
+        id: zod_1.z.string(),
+        type: zod_1.z.literal('TEXT'),
+        paragraphs: zod_1.z.array(zod_1.z.string()),
+        title: zod_1.z.string().optional(),
+    }),
+]);
+const EditablePostSchema = zod_1.z.object({
+    title: zod_1.z.string(),
+    subtitle: zod_1.z.string(),
+    img: zod_1.z.string(),
+    tags: zod_1.z.array(zod_1.z.string()),
+    blocks: zod_1.z.array(PostBlockSchema),
+    published: zod_1.z.boolean().optional(),
+});
+const CreatePostSchema = EditablePostSchema;
+const UpdatePostSchema = EditablePostSchema.partial().refine((post) => Object.keys(post).length > 0);
 // /posts/:postId
 router.get('/:postId', (0, rbac_1.enforcePermission)({
     resource: 'posts',
@@ -80,15 +102,57 @@ router.get('/', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
 router.post('', (0, rbac_1.enforcePermission)({
     resource: 'posts',
     action: 'create',
-}), (req, res) => __awaiter(void 0, void 0, void 0, function* () {
-    const _a = req.body, { id, userId } = _a, postData = __rest(_a, ["id", "userId"]);
+}), (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    const parsedPost = CreatePostSchema.safeParse(req.body);
+    if (!parsedPost.success) {
+        return res.status(400).json({ error: 'Invalid post data' });
+    }
     const { id: currentUserId } = req.user;
     try {
-        const savedPost = yield (yield PostModel_1.PostModel.create(Object.assign(Object.assign({}, postData), { userId: currentUserId }))).populate('profile');
+        const savedPost = yield (yield PostModel_1.PostModel.create(Object.assign(Object.assign({}, parsedPost.data), { userId: currentUserId }))).populate('profile');
         return res.json(savedPost);
     }
     catch (error) {
-        return res.json({ message: "Can't create post with provided data" });
+        return next(error);
+    }
+}));
+// /posts/:postId
+router.patch('/:postId', (req, res, next) => __awaiter(void 0, void 0, void 0, function* () {
+    if (!req.user) {
+        return res.status(401).json({ error: 'Unauthenticated' });
+    }
+    if (!mongoose_1.Types.ObjectId.isValid(req.user.id)) {
+        return res.status(401).json({ error: 'Unauthenticated' });
+    }
+    if (!mongoose_1.Types.ObjectId.isValid(req.params.postId)) {
+        return res.status(404).json({ error: 'Not found' });
+    }
+    try {
+        const post = yield PostModel_1.PostModel.findOne({ _id: req.params.postId });
+        if (!post) {
+            return res.status(404).json({ error: 'Not found' });
+        }
+        const permitted = (0, permissions_1.hasPermission)({
+            user: Object.assign(Object.assign({}, req.user), { id: (0, createObjectId_1.default)(req.user.id) }),
+            resource: 'posts',
+            action: 'update',
+            data: post,
+        });
+        if (!permitted) {
+            return res.status(403).json({ error: 'Forbidden' });
+        }
+        const parsedPost = UpdatePostSchema.safeParse(req.body);
+        if (!parsedPost.success) {
+            return res.status(400).json({ error: 'Invalid post data' });
+        }
+        const updatedPost = yield PostModel_1.PostModel.findOneAndUpdate({ _id: req.params.postId }, { $set: parsedPost.data }, { new: true, runValidators: true }).populate('profile');
+        if (!updatedPost) {
+            return res.status(404).json({ error: 'Not found' });
+        }
+        return res.json(updatedPost);
+    }
+    catch (error) {
+        return next(error);
     }
 }));
 // /posts/:postId

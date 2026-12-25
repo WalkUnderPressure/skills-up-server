@@ -12,11 +12,11 @@ const PostSchema = new mongoose_1.Schema({
     img: { type: String },
     views: { type: Number },
     createdAt: { type: Number },
-    tags: { type: (Array) },
+    tags: { type: [String], default: [] },
     blocks: { type: (Array) },
     userId: { type: mongoose_1.Schema.ObjectId },
     published: { type: Boolean, default: true },
-});
+}, { timestamps: { createdAt: false, updatedAt: true } });
 exports.PostSchema = PostSchema;
 // Define virtual for population
 PostSchema.virtual('profile', {

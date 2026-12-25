@@ -14,6 +14,7 @@ type PostType = {
     blocks: Array<PostBlock>;
     userId: string;
     published: boolean;
+    updatedAt?: Date;
 }
 
 const PostSchema = new Schema({
@@ -22,11 +23,11 @@ const PostSchema = new Schema({
     img: { type: String },
     views: { type: Number },
     createdAt: { type: Number },
-    tags: { type: Array<String> },
+    tags: { type: [String], default: [] },
     blocks: { type: Array<PostBlock> },
     userId: { type: Schema.ObjectId },
     published: { type: Boolean, default: true },
-});
+}, { timestamps: { createdAt: false, updatedAt: true } });
 
 // Define virtual for population
 PostSchema.virtual('profile', {

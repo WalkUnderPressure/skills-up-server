@@ -24,6 +24,7 @@ jest.mock('../../models/PostModel', () => ({
         findOne: jest.fn(),
         find: jest.fn(),
         create: jest.fn(),
+        findOneAndUpdate: jest.fn(),
         deleteOne: jest.fn(),
     },
     PostType: {},
@@ -41,6 +42,7 @@ const stubPostModel = {
     find: (result) => MockedPostModel.find.mockReturnValue((0, tests_utils_1.mockQuery)(result)),
     deleteOne: (result) => MockedPostModel.deleteOne.mockReturnValue((0, tests_utils_1.mockQuery)(result)),
     create: (result) => MockedPostModel.create.mockResolvedValue(result),
+    findOneAndUpdate: (result) => MockedPostModel.findOneAndUpdate.mockReturnValue((0, tests_utils_1.mockQuery)(result)),
 };
 const publishedPostId = (0, createObjectId_1.default)();
 const unpublishedPostId = (0, createObjectId_1.default)();
@@ -174,14 +176,30 @@ describe('Posts API — RBAC enforcement', () => {
         }));
     });
     describe('POST /posts — create', () => {
-        const body = { title: 'New Post', subtitle: 'Sub', img: 'img.jpg', tags: [], blocks: [] };
+        const body = {
+            title: 'New Post',
+            subtitle: 'Sub',
+            img: 'img.jpg',
+            tags: [],
+            blocks: [],
+            published: false,
+        };
         it('USER can create post', () => __awaiter(void 0, void 0, void 0, function* () {
-            stubPostModel.create(publishedPost);
+            const createdPost = Object.assign(Object.assign({}, publishedPost), { populate: jest.fn().mockResolvedValue(publishedPost) });
+            stubPostModel.create(createdPost);
             const app = createTestApp(makeUser(userOneId.toString(), ['USER']));
-            const res = yield (0, supertest_1.default)(app).post('/posts').send(body);
+            const res = yield (0, supertest_1.default)(app).post('/posts').send(Object.assign(Object.assign({}, body), { id: 'client-id', userId: userTwoId.toString(), views: 100, createdAt: 1 }));
             expect(res.status).toBe(200);
             expect(MockedPostModel.create).toHaveBeenCalledTimes(1);
             expect(MockedPostModel.create).toHaveBeenCalledWith(Object.assign(Object.assign({}, body), { userId: userOneId.toString() }));
+            expect(res.body._id).toBe(publishedPostId.toString());
+        }));
+        it('rejects invalid post data', () => __awaiter(void 0, void 0, void 0, function* () {
+            const app = createTestApp(makeUser(userOneId.toString(), ['USER']));
+            const res = yield (0, supertest_1.default)(app).post('/posts').send(Object.assign(Object.assign({}, body), { tags: 'not-an-array' }));
+            expect(res.status).toBe(400);
+            expect(res.body.error).toBe('Invalid post data');
+            expect(MockedPostModel.create).not.toHaveBeenCalled();
         }));
         it('GUEST cannot create post', () => __awaiter(void 0, void 0, void 0, function* () {
             const app = createTestApp(makeUser(guestId.toString(), ['GUEST']));
@@ -192,6 +210,79 @@ describe('Posts API — RBAC enforcement', () => {
             const app = createTestApp(null);
             const res = yield (0, supertest_1.default)(app).post('/posts').send(body);
             expect(res.status).toBe(401);
+        }));
+    });
+    describe('PATCH /posts/:postId — update', () => {
+        it('USER can update own post and server-managed fields are ignored', () => __awaiter(void 0, void 0, void 0, function* () {
+            const updatedPost = Object.assign(Object.assign({}, unpublishedPost), { title: 'Updated title', published: true });
+            stubPostModel.findOne(unpublishedPost);
+            stubPostModel.findOneAndUpdate(updatedPost);
+            const app = createTestApp(makeUser(userOneId.toString(), ['USER']));
+            const res = yield (0, supertest_1.default)(app).patch(`/posts/${unpublishedPostId}`).send({
+                title: 'Updated title',
+                published: true,
+                userId: userTwoId.toString(),
+                views: 500,
+                createdAt: 1,
+                id: 'client-id',
+            });
+            expect(res.status).toBe(200);
+            expect(res.body.title).toBe('Updated title');
+            expect(res.body.userId).toBe(userOneId.toString());
+            expect(MockedPostModel.findOneAndUpdate).toHaveBeenCalledWith({ _id: unpublishedPostId.toString() }, { $set: { title: 'Updated title', published: true } }, { new: true, runValidators: true });
+        }));
+        it('ADMIN can update another user post', () => __awaiter(void 0, void 0, void 0, function* () {
+            const updatedPost = Object.assign(Object.assign({}, otherUserUnpublished), { subtitle: 'Admin edit' });
+            stubPostModel.findOne(otherUserUnpublished);
+            stubPostModel.findOneAndUpdate(updatedPost);
+            const app = createTestApp(makeUser(adminId.toString(), ['ADMIN']));
+            const res = yield (0, supertest_1.default)(app)
+                .patch(`/posts/${otherUserUnpublishedId}`)
+                .send({ subtitle: 'Admin edit' });
+            expect(res.status).toBe(200);
+            expect(res.body.subtitle).toBe('Admin edit');
+        }));
+        it('returns 404 when the post does not exist', () => __awaiter(void 0, void 0, void 0, function* () {
+            stubPostModel.findOne(null);
+            const app = createTestApp(makeUser(userOneId.toString(), ['USER']));
+            const res = yield (0, supertest_1.default)(app).patch(`/posts/${unpublishedPostId}`).send({ title: 'Edit' });
+            expect(res.status).toBe(404);
+            expect(res.body.error).toBe('Not found');
+            expect(MockedPostModel.findOneAndUpdate).not.toHaveBeenCalled();
+        }));
+        it('rejects invalid update data', () => __awaiter(void 0, void 0, void 0, function* () {
+            stubPostModel.findOne(unpublishedPost);
+            const app = createTestApp(makeUser(userOneId.toString(), ['USER']));
+            const res = yield (0, supertest_1.default)(app)
+                .patch(`/posts/${unpublishedPostId}`)
+                .send({ published: 'yes' });
+            expect(res.status).toBe(400);
+            expect(res.body.error).toBe('Invalid post data');
+            expect(MockedPostModel.findOneAndUpdate).not.toHaveBeenCalled();
+        }));
+        it('rejects an empty update', () => __awaiter(void 0, void 0, void 0, function* () {
+            stubPostModel.findOne(unpublishedPost);
+            const app = createTestApp(makeUser(userOneId.toString(), ['USER']));
+            const res = yield (0, supertest_1.default)(app).patch(`/posts/${unpublishedPostId}`).send({});
+            expect(res.status).toBe(400);
+            expect(MockedPostModel.findOneAndUpdate).not.toHaveBeenCalled();
+        }));
+        it('USER cannot update another user post', () => __awaiter(void 0, void 0, void 0, function* () {
+            stubPostModel.findOne(otherUserUnpublished);
+            const app = createTestApp(makeUser(userOneId.toString(), ['USER']));
+            const res = yield (0, supertest_1.default)(app)
+                .patch(`/posts/${otherUserUnpublishedId}`)
+                .send({ title: 'Not allowed' });
+            expect(res.status).toBe(403);
+            expect(res.body.error).toBe('Forbidden');
+            expect(MockedPostModel.findOneAndUpdate).not.toHaveBeenCalled();
+        }));
+        it('unauthenticated gets 401', () => __awaiter(void 0, void 0, void 0, function* () {
+            const app = createTestApp(null);
+            const res = yield (0, supertest_1.default)(app).patch(`/posts/${unpublishedPostId}`).send({ title: 'Edit' });
+            expect(res.status).toBe(401);
+            expect(res.body.error).toBe('Unauthenticated');
+            expect(MockedPostModel.findOne).not.toHaveBeenCalled();
         }));
     });
     describe('DELETE /posts/:postId — delete', () => {

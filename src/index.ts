@@ -26,6 +26,8 @@ import postRatingRouter from './api/PostRatingRouter';
 import authRouter from './api/AuthRouter';
 import usersRouter from './api/UserRouter';
 import dashboardRouter from './api/DashboardRouter';
+import agentRouter from './api/AgentRouter';
+import { ApiError } from './agent/contracts';
 
 // Import middlewares
 import loggerMiddleware from "./middlewares/logger";
@@ -55,6 +57,27 @@ app.get('/', (req, res) => {
 // temporary api-point
 app.get("/favicon.ico", (req: Request, res: Response) => {
   return res.status(204).end(); // No content, but successful response
+});
+
+app.use('/api/agent', agentRouter);
+app.use('/api/agent', (
+  error: unknown,
+  _req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  if (res.headersSent) {
+    next(error);
+    return;
+  }
+  const status = typeof error === 'object' && error && 'status' in error &&
+    typeof error.status === 'number' && error.status >= 400 && error.status < 600
+    ? error.status
+    : 500;
+  res.status(status).json(ApiError.parse({
+    code: status === 400 ? 'BAD_REQUEST' : 'PROVIDER_ERROR',
+    message: status === 400 ? 'Invalid JSON request body.' : 'Agent API request failed.',
+  }));
 });
 
 app.use('/auth', authRouter);
